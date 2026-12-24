@@ -26,9 +26,9 @@ KMRL operates 25 trainsets on a single line. Every night, an operations team mus
 | React dashboard: plan view, alerts, yard digital twin, what-if panel, explainability view | `kmrl-frontend/src/App.jsx` |
 | Leaflet-based network map of the KMRL Blue Line | `kmrl-frontend/src/components/NetworkMap.jsx` |
 
-[ADD SCREENSHOT HERE — dashboard plan view]
+![MetGo dashboard](docs/screenshot.webp)
 
-[ADD SCREENSHOT HERE — yard digital twin view]
+[Live demo](https://metgo.s-24-gyani.workers.dev)
 
 ---
 
@@ -268,8 +268,7 @@ MetGo/
 ├── render.yaml                 # Render.com deployment config (free tier, Docker runtime)
 ├── .github/
 │   └── workflows/
-│       ├── deploy-backend.yml  # Deploys backend to Oracle Cloud VM via SSH on push to main
-│       └── deploy-frontend.yml # Builds and deploys frontend to Cloudflare Pages on push to main
+│       └── tests.yml              # Runs the solver, backend and frontend checks
 │
 ├── kmrl-backend/               # FastAPI web API
 │   ├── app/
@@ -343,18 +342,11 @@ MetGo/
 - `NEO4J_URI` and `NEO4J_PASSWORD` must be set manually in the Render dashboard.
 - Runs in `DEPLOYMENT_MODE=render` (synchronous in-process solver, no Celery).
 
-### Cloudflare Pages (`deploy-frontend.yml`)
+### Frontend
 
-- Triggered on push to `main` that changes files under `kmrl-frontend/`.
-- Builds with `npm run build` using `VITE_API_BASE_URL=https://metgo-backend.onrender.com`.
-- Deploys `kmrl-frontend/dist/` to Cloudflare Pages (project name: `metgo`).
-- Requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets.
+Build `kmrl-frontend/` with `npm run build` and host the `dist/` folder on any static host. Set `VITE_API_BASE_URL` to the backend address. The live demo runs on Cloudflare.
 
-### Oracle Cloud VM (`deploy-backend.yml`)
-
-- Triggered on push to `main` that changes `kmrl-backend/**` or `LOCKWOOD/**`.
-- SSH-deploys to a VM, pulls the repo, installs dependencies, runs `alembic upgrade head`, and restarts `metgo-api` and `metgo-celery` systemd services.
-- Requires `ORACLE_VM_IP` and `ORACLE_SSH_KEY` GitHub secrets.
+If the hosted demo cannot reach its Postgres database, the backend uses a temporary SQLite database and seeds it with the same data. Other deployments fail clearly instead.
 
 ---
 
@@ -386,15 +378,11 @@ If no explicit breakdown override is present for a train, its breakdown variable
 
 ## Known Limitations and Future Improvements
 
-1. **No version pinning in `requirements.txt`.** All backend dependencies are unpinned, which can cause silent breakage across major releases of OR-Tools or FastAPI.
+1. **Flat service-level floor (no time-of-day planning).** The solver enforces a single floor of `MIN_SERVICE_TRAINS = 15` across the full service day. A real system would apply different floors for peak and off-peak windows. This requires per-slot decision variables — a non-trivial architecture change documented in `LOCKWOOD/WEIGHT_TUNING_NOTES.md`.
 
-2. **Flat service-level floor (no time-of-day planning).** The solver enforces a single floor of `MIN_SERVICE_TRAINS = 15` across the full service day. A real system would apply different floors for peak and off-peak windows. This requires per-slot decision variables — a non-trivial architecture change documented in `LOCKWOOD/WEIGHT_TUNING_NOTES.md`.
+2. **`MAX_TRAINS_IN_CLEANING = 2` is an assumption.** The wash track capacity of Muttom Depot is not publicly documented. If the actual capacity differs, update `LOCKWOOD/src/constants.py`.
 
-3. **`MAX_TRAINS_IN_CLEANING = 2` is an assumption.** The wash track capacity of Muttom Depot is not publicly documented. If the actual capacity differs, update `LOCKWOOD/src/constants.py`.
-
-4. **Frontend mobile responsiveness is incomplete.** `App.css` needs a `@media (max-width: 768px)` pass to stack the sidebar and make tables scroll horizontally on mobile.
-
-5. **Cleaning penalty investigation notes are partially lost.** The original analysis comparing flat vs. proportional cleaning penalties was overwritten and is not recoverable. See `LOCKWOOD/WEIGHT_TUNING_NOTES.md` for details.
+3. **Frontend mobile responsiveness is incomplete.** `App.css` needs a `@media (max-width: 768px)` pass to stack the sidebar and make tables scroll horizontally on mobile.
 
 ---
 

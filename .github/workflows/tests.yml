@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r LOCKWOOD/requirements.txt pytest
+      - run: python -m pytest -q
+        working-directory: LOCKWOOD
+
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./test.db
+      DEPLOYMENT_MODE: sync
+      CELERY_ALWAYS_EAGER: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: pip install -r kmrl-backend/requirements.txt -r LOCKWOOD/requirements.txt
+      - run: python -m pytest -q
+        working-directory: kmrl-backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: kmrl-frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: kmrl-frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run build

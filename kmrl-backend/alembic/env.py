@@ -11,6 +11,7 @@ from alembic import context
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from app.config import get_settings
+from app.db.session import with_driver
 from app.db.session import Base
 
 # Import all models so autogenerate can detect them
@@ -19,7 +20,7 @@ import app.models  # noqa: F401
 config = context.config
 
 # Override the DB URL from settings (respects .env)
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+config.set_main_option("sqlalchemy.url", with_driver(get_settings().database_url).replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)

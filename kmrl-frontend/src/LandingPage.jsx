@@ -378,6 +378,8 @@ const VignettePatternC = ({ colorVar }) => {
 
          {!prefersReducedMotion && (
            <motion.circle 
+             cx="100"
+             cy="40"
              r="4" 
              fill={colorVar}
              style={{ filter: `drop-shadow(0 0 8px ${colorVar})` }}
@@ -569,7 +571,7 @@ export default function LandingPage() {
           <span className="lp-eyebrow-hero">Kochi Metro Operations Suite</span>
           <h1 className="lp-hero-headline">Plan every induction with certainty.</h1>
           <p className="lp-hero-subhead">
-            AI-driven nightly induction planning for Kochi Metro. Replace manual spreadsheet planning with constraint-based optimization that guarantees safety and operational goals.
+            A nightly induction planner modelled on Kochi Metro. It uses constraint-based optimization to assign every train without breaking a safety rule.
           </p>
           <div className="lp-hero-actions">
             <MagneticButton>
@@ -580,7 +582,7 @@ export default function LandingPage() {
             </MagneticButton>
           </div>
           <div className="lp-trust-line">
-            <span>Built for Kochi Metro Rail Limited (KMRL)</span>
+            <span>Student project using public KMRL data. Not affiliated with KMRL.</span>
           </div>
         </motion.div>
       </header>
@@ -590,14 +592,14 @@ export default function LandingPage() {
         <div className="lp-problem-grid">
           <div className="lp-problem-text">
             <h2>The stakes of a single night.</h2>
-            <p>Every night, Kochi Metro must decide which of its 25 Alstom Metropolis trainsets go into passenger service, standby, maintenance, or cleaning. A poorly planned fleet disrupts the 8-minute headway, affecting over 100,000 daily riders.</p>
-            <p>Today, these decisions rely on spreadsheets and institutional experience. MetGo mathematically guarantees these decisions in seconds, ensuring no safety rule is ever silently violated.</p>
+            <p>Every night, Kochi Metro must decide which of its 25 Alstom Metropolis trainsets go into passenger service, standby, maintenance, or cleaning. A poorly planned fleet disrupts the service, affecting over 100,000 daily riders.</p>
+            <p>Today, these decisions rely on spreadsheets and institutional experience. MetGo builds the plan in seconds and rejects any assignment that breaks a safety rule.</p>
           </div>
           <div className="lp-problem-right">
             <div className="lp-problem-stats">
               <Metric label="Daily Riders" value={100000} prefix="+" tone="blue" />
               <Metric label="Trainsets" value={25} tone="green" />
-              <Metric label="Minute Headway" value={8} tone="pink" />
+              <Metric label="Stations" value={25} tone="pink" />
             </div>
 
             <div className="lp-tech-specs-block">
@@ -899,7 +901,7 @@ export default function LandingPage() {
               <div className="brand-mark">M</div>
               <div><strong>MetGo</strong></div>
             </div>
-            <p className="lp-footer-sub">Built for Kochi Metro Rail Limited.</p>
+            <p className="lp-footer-sub">Student project using public KMRL data. Not affiliated with KMRL.</p>
           </div>
           <div className="lp-footer-col">
             <strong>Project</strong>

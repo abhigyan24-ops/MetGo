@@ -1,36 +1,35 @@
 # Web framework
-fastapi
-uvicorn[standard]
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
 
 # Database - PostgreSQL + TimescaleDB
-sqlalchemy
-psycopg2-binary
-alembic
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13
+alembic==1.20.1
 
 # Neo4j graph database
-neo4j
+neo4j==6.4.1
 
 # Async task queue
-celery
-redis
+celery==5.7.0
+redis==8.2.1
 
 # Data validation / schemas
-pydantic
-pydantic-settings
+pydantic==2.14.4
+pydantic-settings==2.16.4
 
 # GTFS / CSV parsing
-pandas
+pandas==3.1.2
 
 # OR-Tools (CP-SAT solver — Track A integration)
-ortools
+ortools==9.15.6755
 
 # Utilities
-python-dateutil
-httpx
-python-multipart
-tenacity
+python-dateutil==2.9.0.post0
+httpx==0.29.0
+python-multipart==0.0.37
+tenacity==9.2.1
 
 # Dev / testing
-pytest
-pytest-asyncio
-httpx
+pytest==9.2.0
+pytest-asyncio==1.5.0

@@ -77,7 +77,7 @@ async def lifespan(app: FastAPI):
         logger.warning("Auto-seeding skipped: %s", exc)
 
     # 3. Create TimescaleDB hypertables (idempotent, only on Postgres)
-    if not settings.database_url.startswith("sqlite"):
+    if engine.dialect.name != "sqlite":
         try:
             with engine.connect() as conn:
                 create_timescale_hypertables(conn)

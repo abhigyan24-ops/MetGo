@@ -20,11 +20,13 @@ from app.services.yard_graph import YardGraphService
 
 @pytest.fixture(scope="module")
 def client():
-    return TestClient(app)
+    # Entering the client runs startup, which creates and seeds the tables.
+    with TestClient(app) as c:
+        yield c
 
 
 @pytest.fixture(scope="module")
-def db_session():
+def db_session(client):
     db = SessionLocal()
     try:
         yield db

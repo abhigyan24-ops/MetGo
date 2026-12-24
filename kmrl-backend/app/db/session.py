@@ -3,6 +3,7 @@ PostgreSQL / TimescaleDB session management via SQLAlchemy.
 """
 
 from sqlalchemy import create_engine, text
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from tenacity import retry, stop_after_attempt, wait_fixed
 import logging
@@ -13,20 +14,40 @@ logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
-if settings.database_url.startswith("sqlite"):
-    engine = create_engine(
-        settings.database_url,
-        connect_args={"check_same_thread": False},
-        echo=(settings.app_env == "development"),
-    )
-else:
-    engine = create_engine(
-        settings.database_url,
-        pool_pre_ping=True,       # recycle stale connections
-        pool_size=10,
-        max_overflow=20,
-        echo=(settings.app_env == "development"),
-    )
+# Used by the hosted demo when its Postgres database is missing. The app seeds
+# itself on startup, so an empty file is enough to run the full demo.
+DEMO_DATABASE_URL = "sqlite:///./metgo-demo.db"  # recreated on each deploy
+
+
+def with_driver(url: str) -> str:
+    """Hosts hand out postgres:// or postgresql:// URLs. Name the driver we install."""
+    scheme, rest = url.split("://", 1)
+    return f"postgresql+psycopg2://{rest}" if scheme in ("postgres", "postgresql") else url
+
+
+def build_engine(url: str):
+    echo = settings.app_env == "development"
+    if url.startswith("sqlite"):
+        return create_engine(url, connect_args={"check_same_thread": False}, echo=echo)
+    return create_engine(with_driver(url), pool_pre_ping=True, pool_size=10, max_overflow=20, echo=echo)
+
+
+def choose_engine():
+    """Use the configured database. Only the hosted demo may fall back to SQLite."""
+    configured = build_engine(settings.database_url)
+    if settings.deployment_mode != "render" or settings.database_url.startswith("sqlite"):
+        return configured
+    try:
+        with configured.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return configured
+    except OperationalError as exc:
+        logger.error("Postgres is unreachable, so the demo is using SQLite: %s", exc)
+        configured.dispose()
+        return build_engine(DEMO_DATABASE_URL)
+
+
+engine = choose_engine()
 
 SessionLocal = sessionmaker(
     autocommit=False,
